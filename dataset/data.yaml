@@ -1,0 +1,13 @@
+train: ../train/images
+val: ../valid/images
+test: ../test/images
+
+nc: 2
+names: ['0', '1']
+
+roboflow:
+  workspace: ho-chi-minh-university-of-technology-y9zrl
+  project: crack-detection-3
+  version: 6
+  license: CC BY 4.0
+  url: https://universe.roboflow.com/ho-chi-minh-university-of-technology-y9zrl/crack-detection-3/dataset/6

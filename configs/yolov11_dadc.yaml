@@ -1,0 +1,81 @@
+# YOLOv11 with Direction-Aware Dynamic Snake Convolution Configuration
+
+# Model
+model:
+  type: yolov11n  # Base model: yolov11n (nano), yolov11s (small), yolov11m (medium)
+  nc: 1  # Number of classes (1 for crack detection)
+  
+  # DA-DSConv specific settings
+  dadc:
+    kernel_size: 9  # Snake convolution kernel size
+    extend_scope: 1.0  # Deformation extent
+    replace_layers: [4, 6]  # Which C2f layers to replace with C2f_DADC
+    direction_loss_weight: 0.1  # Weight for direction consistency loss
+
+# Training
+train:
+  epochs: 100
+  batch_size: 16
+  img_size: 640
+  
+  # Optimizer
+  optimizer: AdamW
+  lr0: 0.001  # Initial learning rate
+  lrf: 0.01  # Final learning rate (lr0 * lrf)
+  momentum: 0.937
+  weight_decay: 0.0005
+  
+  # Scheduler
+  scheduler: cosine
+  warmup_epochs: 3
+  warmup_momentum: 0.8
+  warmup_bias_lr: 0.1
+  
+  # Loss weights
+  box_loss_gain: 7.5
+  cls_loss_gain: 0.5
+  dfl_loss_gain: 1.5
+  direction_loss_gain: 0.1
+
+# Data Augmentation
+augmentation:
+  hsv_h: 0.015  # HSV-Hue augmentation
+  hsv_s: 0.7  # HSV-Saturation augmentation
+  hsv_v: 0.4  # HSV-Value augmentation
+  degrees: 0.0  # Rotation (+/- deg)
+  translate: 0.1  # Translation (+/- fraction)
+  scale: 0.5  # Scale (+/- gain)
+  shear: 0.0  # Shear (+/- deg)
+  perspective: 0.0  # Perspective (+/- fraction)
+  flipud: 0.5  # Vertical flip probability
+  fliplr: 0.5  # Horizontal flip probability
+  mosaic: 1.0  # Mosaic augmentation probability
+  mixup: 0.0  # Mixup augmentation probability
+
+# Validation
+val:
+  batch_size: 32
+  img_size: 640
+  conf_thres: 0.001  # Confidence threshold
+  iou_thres: 0.6  # NMS IoU threshold
+  max_det: 300  # Maximum detections per image
+
+# Dataset
+data:
+  train: train/images
+  val: val/images
+  test: test/images
+  
+  # Class names
+  names:
+    0: crack
+
+# Hardware
+device: cuda  # cuda device, i.e. 0 or 0,1,2,3 or cpu
+workers: 8  # Number of dataloader workers
+
+# Logging
+project: runs/train
+name: yolov11_dadc
+exist_ok: False
+save_period: 10  # Save checkpoint every x epochs
